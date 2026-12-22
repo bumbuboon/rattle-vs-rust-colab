@@ -1,0 +1,27 @@
+#![total]
+use core::cmp::Ordering;
+
+#[derive(PartialEq, Eq, Clone, Copy)]
+pub struct BadKey(pub u8);
+
+impl PartialOrd for BadKey {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for BadKey {
+    fn cmp(&self, other: &Self) -> Ordering {
+        if self.0 == other.0 {
+            Ordering::Less // BUG: violates reflexivity & antisymmetry!
+        } else {
+            self.0.cmp(&other.0)
+        }
+    }
+}
+
+fn main() -> u8 {
+    let x = BadKey(7);
+    let y = BadKey(7);
+    if x.cmp(&y).is_lt() { 1 } else { 0 }
+}

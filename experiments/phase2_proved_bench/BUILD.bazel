@@ -1,0 +1,7 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "proved_bsearch",
+    o3 = True,
+    stack_size = 4194304,
+)

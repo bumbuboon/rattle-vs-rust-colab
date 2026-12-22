@@ -1,0 +1,22 @@
+#![total]
+
+pub fn search(a: &[usize], key: usize) -> usize
+    ensures { result ≤ length a.now }
+{
+    let mut lo = 0;
+    let mut hi = a.len();
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if a[mid] < key {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    lo
+}
+
+fn main() -> u8 {
+    let a = [10usize, 20, 30];
+    (search(&a, 20) & 255) as u8
+}

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rattle vs Rust 実測比較チャート</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    color: var(--foreground);
+    line-height: 1.45;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr !important; }
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 2px;
+  }
+  .c-good { color: var(--success, var(--chart-2)); }
+  .c-primary { color: var(--chart-1); }
+  .c-warn { color: var(--warning, var(--chart-4)); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    margin: 2px 0 0 0;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    margin-bottom: 8px;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  }
+  .mono {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 14px;
+  }
+  .note {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th, td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-ok {
+    background: color-mix(in srgb, var(--success, #22c55e) 16%, transparent);
+    color: var(--success, #16a34a);
+  }
+  .pill-miss {
+    background: color-mix(in srgb, var(--destructive, #ef4444) 14%, transparent);
+    color: var(--destructive, #dc2626);
+  }
+  .pill-info {
+    background: color-mix(in srgb, var(--info, var(--chart-1)) 16%, transparent);
+    color: var(--info, var(--chart-1));
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+
+  <!-- Top KPI Strip -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">証明あり実行速度 (Binary Search)</div>
+      <div class="kpi-val c-good">-38.7%</div>
+      <div class="kpi-sub">vs Rust safe/unsafe (21:0)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">証明の実行時コスト</div>
+      <div class="kpi-val c-primary">0.0%</div>
+      <div class="kpi-sub">proved/unproved = 0.9992</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">バグ静的検出 (6クラス)</div>
+      <div class="kpi-val c-good">6 / 6</div>
+      <div class="kpi-sub">Rust+clippy は 0 / 6</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">開発ビルド速度 (1,920 ジェネリクス)</div>
+      <div class="kpi-val c-warn">9.7×</div>
+      <div class="kpi-sub">rattle dev 0.20s vs cargo 1.94s</div>
+    </div>
+  </div>
+
+  <!-- Chart 1: Phase 1A Factor Decomposition -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">1. 実行速度の要因分解（フェーズ 1A：5 アルゴリズム × 21 回ペア比較）</h2>
+        <p class="card-sub">rust_safe_avx2 = 1.00 基準の相対実行時間（短いほど高速）。エラーバーは 95% ブートストラップ信頼区間</p>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-swatch" style="background:var(--muted-foreground);opacity:.55"></span>rust_safe_avx2（基準 1.00）</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:var(--chart-3)"></span>rust_unsafe_avx2（get_unchecked）</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:var(--chart-1)"></span>rattle_native（--unproved / 境界検査なし）</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:var(--chart-5)"></span>rattle_checked（Rust ダイアレクト / 検査あり）</span>
+    </div>
+    <div class="chart-wrap">
+      <svg id="chart1" viewBox="0 0 692 260" style="height:260px"></svg>
+    </div>
+    <div class="note">
+      <strong>読み取り:</strong> Dijkstra (-20.4%)・Merge Sort (-12.2%)・Quick Sort (-6.8%) で Rattle が safe Rust を上回る幅は、<code>rust_unsafe_avx2</code>（境界チェック手動除去）の短縮幅とほぼ一致。実行時検査を有効化（<code>rattle_checked</code>）すると優位は消失する。
+    </div>
+  </div>
+
+  <!-- Chart 2: Phase 2A Proved O3 Binary Search -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">2. 証明ありバイナリ（rattle_proved O3）の実行速度と命令構成（フェーズ 2A）</h2>
+        <p class="card-sub">65,536 要素 × 200 万クエリ（21 ラウンド中央値と四分位範囲 [Q1, Q3]）。全 4 構成で終了コード 80 完全一致</p>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <svg id="chart2" viewBox="0 0 692 195" style="height:195px"></svg>
+    </div>
+    <div class="note">
+      <strong>読み取り:</strong> <code>rattle_proved</code> は <code>rattle_unproved</code> と完全同一アセンブリ（37 命令・<code>cmov</code>×2）で実行時オーバーヘッド 0%。LLVM は <code>cmov=0</code> の分岐コードを生成し予測ミスが支配的になったのに対し、Rattle は <code>cmov</code> 分岐レス化で <code>rust_unsafe_avx2</code> すら 38.8% 上回った。
+    </div>
+  </div>
+
+  <!-- Chart 3: Phase 1C + 2A Build Speed & Verification Cost -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">3. ビルド速度の二面性：--unproved 単相化耐性 vs 形式検証コスト（フェーズ 1C・2A）</h2>
+        <p class="card-sub">左: ジェネリクス増加に対するクレート単体ビルド時間（線形）／ 右: 開発〜初回証明キャッシュまでの所要時間（対数スケール）</p>
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="legend" style="gap:8px;margin-bottom:4px">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--chart-5)"></span>rustc -O3</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--chart-4)"></span>cargo debug (inc)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--chart-3)"></span>rattle -O3 (cached)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--chart-1)"></span>rattle dev (cached)</span>
+        </div>
+        <svg id="chart3a" viewBox="0 0 385 215" style="height:215px"></svg>
+      </div>
+      <div>
+        <div class="legend" style="gap:8px;margin-bottom:4px">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--chart-1)"></span>--unproved（無保証）</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--chart-2)"></span>proved（キャッシュ済）</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--destructive, #ef4444)"></span>初回コールド証明 (2 vCPU)</span>
+        </div>
+        <svg id="chart3b" viewBox="0 0 285 215" style="height:215px"></svg>
+      </div>
+    </div>
+    <div class="note">
+      <strong>読み取り:</strong> オプション単相化により <code>rattle dev (--unproved)</code> は 1,920 インスタンス化でも 0.20s（9.7× 速い）だが、メモリ安全は保証されない。一方、証明ありビルドは初回キャッシュ構築に 38〜69 分、キャッシュ後の 1 行編集でも 13.2s を要するため二段運用が必要。
+    </div>
+  </div>
+
+  <!-- Chart 4: Phase 2B Bug Injection Matrix -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">4. 「Rust をすり抜けるバグ」6 クラスの静的検出力（フェーズ 2B）</h2>
+        <p class="card-sub">同一ロジックのバグ版 6 種＋修正版（正の対照群）6 種を rustc / clippy / Rattle 証明ビルドで検証</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>バグ種別</th>
+            <th>rustc -O3</th>
+            <th>clippy -D</th>
+            <th>Rattle (proved)</th>
+            <th>修正版 (正の対照)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono"><strong>B1</strong></td>
+            <td><code>unsafe</code> 境界外参照 (<code>get_unchecked(4)</code> / len 4)</td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-ok">検出 (8.4s)</span></td>
+            <td><span class="pill pill-info">証明通過 (13.2s)</span></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>B2</strong></td>
+            <td>二分探索の中点オーバーフロー <code>(lo + hi) / 2</code></td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-ok">検出 (5.3s)</span></td>
+            <td><span class="pill pill-info">証明通過 (0.8s)</span></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>B3</strong></td>
+            <td>機能仕様オフバイワン (index 1 未検査)</td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-ok">検出 (6.8s)</span></td>
+            <td><span class="pill pill-info">証明通過 (0.7s)</span></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>B4</strong></td>
+            <td>反射律・反対称律を破る不正な <code>Ord</code> 実装</td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-ok">検出 (6.2s)</span></td>
+            <td><span class="pill pill-info">証明通過 (0.8s)</span></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>B5</strong></td>
+            <td>二分探索の無限ループ (<code>lo = mid</code>)</td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-ok">検出 (7.1s)</span></td>
+            <td><span class="pill pill-info">証明通過 (12.7s)</span></td>
+          </tr>
+          <tr>
+            <td class="mono"><strong>B6</strong></td>
+            <td>線形リソース早期 return 漏れ (<code>#[must_use]</code> 付)</td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-miss">未検出</span></td>
+            <td><span class="pill pill-ok">検出 (1.2s)</span></td>
+            <td><span class="pill pill-info">証明通過 (0.7s)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// ---------------- Chart 1: Phase 1A Factor Decomposition ----------------
+(function drawChart1() {
+  const svg = document.getElementById("chart1");
+  const W = 692, H = 260;
+  const padL = 104, padR = 46, padT = 10, padB = 28;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const minX = 0.65, maxX = 1.18;
+  const x = v => padL + ((v - minX) / (maxX - minX)) * plotW;
+
+  // Data: relative to rust_safe_avx2 = 1.00
+  // rattle_checked ratio computed as rattle_checked_median / rust_safe_avx2_median (for consistent baseline)
+  const rows = [
+    { name: "Dijkstra",      unsafe: [0.7981, 0.7817, 0.8145], native: [0.7956, 0.7720, 0.8108], checked: 99.64 / 91.14 },
+    { name: "Merge Sort",    unsafe: [0.8743, 0.8662, 0.8956], native: [0.8776, 0.8729, 0.8873], checked: 99.40 / 95.57 },
+    { name: "Quick Sort",    unsafe: [0.9362, 0.8934, 0.9509], native: [0.9316, 0.9058, 0.9439], checked: 74.06 / 74.67 },
+    { name: "Binary Search", unsafe: [1.0326, 1.0025, 1.0806], native: [0.9539, 0.9129, 1.0284], checked: 82.00 / 78.80 },
+    { name: "BFS",           unsafe: [0.9360, 0.8978, 0.9697], native: [0.9912, 0.9613, 1.0315], checked: 12.04 / 11.02 },
+  ];
+
+  // Grid lines
+  for (const tick of [0.7, 0.8, 0.9, 1.0, 1.1]) {
+    const gx = x(tick);
+    svg.appendChild(el("line", {
+      x1: gx, y1: padT, x2: gx, y2: padT + plotH,
+      stroke: tick === 1.0 ? "var(--foreground)" : "var(--border)",
+      "stroke-width": tick === 1.0 ? 1.4 : 1,
+      "stroke-dasharray": tick === 1.0 ? "4,3" : "none",
+      opacity: tick === 1.0 ? 0.55 : 0.7
+    }));
+    svg.appendChild(el("text", {
+      x: gx, y: H - 8, "text-anchor": "middle",
+      fill: "var(--muted-foreground)", "font-size": 11
+    }, tick.toFixed(1) + "×"));
+  }
+
+  const rowH = plotH / rows.length;
+  rows.forEach((r, idx) => {
+    const cy = padT + idx * rowH;
+    if (idx > 0) {
+      svg.appendChild(el("line", { x1: padL, y1: cy, x2: W - padR, y2: cy, stroke: "var(--border)", opacity: 0.45 }));
+    }
+    svg.appendChild(el("text", {
+      x: padL - 10, y: cy + rowH / 2 + 4, "text-anchor": "end",
+      fill: "var(--foreground)", "font-size": 12, "font-weight": 600
+    }, r.name));
+
+    const barH = 10;
+    const bars = [
+      { val: r.unsafe[0], lo: r.unsafe[1], hi: r.unsafe[2], color: "var(--chart-3)", y: cy + 7 },
+      { val: r.native[0], lo: r.native[1], hi: r.native[2], color: "var(--chart-1)", y: cy + 19 },
+      { val: r.checked,   lo: null,        hi: null,        color: "var(--chart-5)", y: cy + 31 },
+    ];
+    bars.forEach(b => {
+      const bx = x(minX);
+      const bw = Math.max(2, x(b.val) - bx);
+      svg.appendChild(el("rect", {
+        x: bx, y: b.y, width: bw, height: barH, rx: 2,
+        fill: b.color, opacity: 0.9
+      }));
+      if (b.lo !== null) {
+        const yMid = b.y + barH / 2;
+        svg.appendChild(el("line", {
+          x1: x(b.lo), y1: yMid, x2: x(b.hi), y2: yMid,
+          stroke: "var(--foreground)", "stroke-width": 1.3, opacity: 0.85
+        }));
+        svg.appendChild(el("line", { x1: x(b.lo), y1: yMid - 3, x2: x(b.lo), y2: yMid + 3, stroke: "var(--foreground)", "stroke-width": 1.3, opacity: 0.85 }));
+        svg.appendChild(el("line", { x1: x(b.hi), y1: yMid - 3, x2: x(b.hi), y2: yMid + 3, stroke: "var(--foreground)", "stroke-width": 1.3, opacity: 0.85 }));
+      }
+      const labelX = Math.max(x(b.hi ?? b.val) + 5, x(b.val) + 5);
+      svg.appendChild(el("text", {
+        x: labelX, y: b.y + 8.5,
+        fill: "var(--muted-foreground)", "font-size": 10
+      }, b.val.toFixed(2) + "×"));
+    });
+  });
+})();
+
+// ---------------- Chart 2: Phase 2A Proved Binary Search ----------------
+(function drawChart2() {
+  const svg = document.getElementById("chart2");
+  const W = 692, H = 195;
+  const padL = 134, padR = 148, padT = 12, padB = 26;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxX = 480;
+  const x = v => padL + (v / maxX) * plotW;
+
+  const items = [
+    { name: "rust_safe_avx2",   med: 395.43, q1: 380.81, q3: 448.74, color: "var(--muted-foreground)", note: "38 insns | jcc 6 | cmov 0" },
+    { name: "rust_unsafe_avx2", med: 405.45, q1: 379.46, q3: 453.29, color: "var(--chart-3)",          note: "29 insns | jcc 5 | cmov 0" },
+    { name: "rattle_unproved",  med: 241.16, q1: 231.48, q3: 270.41, color: "var(--chart-4)",          note: "37 insns | jcc 4 | cmov 2" },
+    { name: "rattle_proved ★",  med: 241.82, q1: 233.00, q3: 268.06, color: "var(--chart-1)",          note: "37 insns | jcc 4 | cmov 2" },
+  ];
+
+  for (const tick of [0, 100, 200, 300, 400]) {
+    const gx = x(tick);
+    svg.appendChild(el("line", { x1: gx, y1: padT, x2: gx, y2: padT + plotH, stroke: "var(--border)", opacity: 0.65 }));
+    svg.appendChild(el("text", { x: gx, y: H - 7, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 11 }, tick + " ms"));
+  }
+
+  const rowH = plotH / items.length;
+  items.forEach((it, idx) => {
+    const y0 = padT + idx * rowH + 7;
+    const bh = 22;
+    const isStar = it.name.includes("★");
+    svg.appendChild(el("text", {
+      x: padL - 10, y: y0 + 15, "text-anchor": "end",
+      fill: isStar ? "var(--chart-1)" : "var(--foreground)",
+      "font-size": 12, "font-weight": isStar ? 700 : 500
+    }, it.name));
+
+    svg.appendChild(el("rect", {
+      x: x(0), y: y0, width: x(it.med) - x(0), height: bh, rx: 4,
+      fill: it.color, opacity: isStar ? 0.95 : 0.78
+    }));
+    // IQR whisker
+    const ym = y0 + bh / 2;
+    svg.appendChild(el("line", { x1: x(it.q1), y1: ym, x2: x(it.q3), y2: ym, stroke: "var(--foreground)", "stroke-width": 1.6, opacity: 0.85 }));
+    svg.appendChild(el("line", { x1: x(it.q1), y1: ym - 4, x2: x(it.q1), y2: ym + 4, stroke: "var(--foreground)", "stroke-width": 1.6, opacity: 0.85 }));
+    svg.appendChild(el("line", { x1: x(it.q3), y1: ym - 4, x2: x(it.q3), y2: ym + 4, stroke: "var(--foreground)", "stroke-width": 1.6, opacity: 0.85 }));
+
+    // Median value label cleanly aligned at left inside bar (no overlap with IQR whisker)
+    svg.appendChild(el("text", {
+      x: x(0) + 10, y: y0 + 15, "text-anchor": "start",
+      fill: "#ffffff", "font-size": 11, "font-weight": 700
+    }, it.med.toFixed(1) + " ms"));
+
+    // Right-side assembly annotation
+    svg.appendChild(el("text", {
+      x: W - padR + 10, y: y0 + 15,
+      fill: isStar ? "var(--foreground)" : "var(--muted-foreground)",
+      "font-size": 10.5, "font-weight": isStar ? 600 : 400
+    }, it.note));
+  });
+})();
+
+// ---------------- Chart 3A: Generics Compile Scaling ----------------
+(function drawChart3A() {
+  const svg = document.getElementById("chart3a");
+  const W = 385, H = 215;
+  const padL = 36, padR = 46, padT = 14, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  const xs = [0, 288, 768, 1920];
+  const xPos = i => padL + (i / (xs.length - 1)) * plotW;
+  const maxY = 4.0;
+  const yPos = v => padT + plotH - (v / maxY) * plotH;
+
+  for (const ty of [0, 1, 2, 3, 4]) {
+    const gy = yPos(ty);
+    svg.appendChild(el("line", { x1: padL, y1: gy, x2: W - padR, y2: gy, stroke: "var(--border)", opacity: 0.6 }));
+    svg.appendChild(el("text", { x: padL - 6, y: gy + 4, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 10.5 }, ty + "s"));
+  }
+  const xLabels = ["0 (5algo)", "288", "768", "1,920"];
+  xLabels.forEach((lbl, i) => {
+    svg.appendChild(el("text", { x: xPos(i), y: H - 18, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10.5 }, lbl));
+  });
+  svg.appendChild(el("text", { x: padL + plotW / 2, y: H - 3, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10 }, "ジェネリクス インスタンス化数"));
+
+  const series = [
+    { name: "rustc -O3",  color: "var(--chart-5)", vals: [0.567, 0.651, 1.735, 3.721], labelDy: 4 },
+    { name: "rattle -O3", color: "var(--chart-3)", vals: [0.663, 0.600, 0.911, 2.389], labelDy: 2 },
+    { name: "cargo inc",  color: "var(--chart-4)", vals: [0.220, 0.314, 0.682, 1.940], labelDy: 6 },
+    { name: "rattle dev", color: "var(--chart-1)", vals: [0.050, 0.082, 0.097, 0.199], labelDy: 4 },
+  ];
+
+  series.forEach(s => {
+    const pts = s.vals.map((v, i) => `${xPos(i)},${yPos(v)}`).join(" ");
+    svg.appendChild(el("polyline", { points: pts, fill: "none", stroke: s.color, "stroke-width": 2.3 }));
+    s.vals.forEach((v, i) => {
+      svg.appendChild(el("circle", { cx: xPos(i), cy: yPos(v), r: 3.3, fill: s.color }));
+    });
+    const lastV = s.vals[s.vals.length - 1];
+    svg.appendChild(el("text", {
+      x: xPos(3) + 7, y: yPos(lastV) + s.labelDy, "text-anchor": "start",
+      fill: s.color, "font-size": 10.5, "font-weight": 700
+    }, lastV.toFixed(2) + "s"));
+  });
+})();
+
+// ---------------- Chart 3B: Log-Scale Build/Proof Cost ----------------
+(function drawChart3B() {
+  const svg = document.getElementById("chart3b");
+  const W = 285, H = 215;
+  const padL = 94, padR = 44, padT = 14, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  const minLog = Math.log10(0.02), maxLog = Math.log10(8000);
+  const xLog = sec => padL + ((Math.log10(sec) - minLog) / (maxLog - minLog)) * plotW;
+
+  const ticks = [
+    [0.1, "0.1s"], [1, "1s"], [10, "10s"], [60, "1m"], [3600, "1h"]
+  ];
+  ticks.forEach(([sec, lbl]) => {
+    const gx = xLog(sec);
+    svg.appendChild(el("line", { x1: gx, y1: padT, x2: gx, y2: padT + plotH, stroke: "var(--border)", opacity: 0.6 }));
+    svg.appendChild(el("text", { x: gx, y: H - 18, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 9.5 }, lbl));
+  });
+  svg.appendChild(el("text", { x: padL + plotW / 2, y: H - 3, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10 }, "所要時間（対数スケール）"));
+
+  const bars = [
+    { label: "rattle dev",       sec: 0.05,   txt: "50ms",  color: "var(--chart-1)" },
+    { label: "rustc -O3",        sec: 0.37,   txt: "0.37s", color: "var(--muted-foreground)" },
+    { label: "proved 1行変更",    sec: 13.2,   txt: "13.2s", color: "var(--chart-2)" },
+    { label: "初回 core 証明",    sec: 2294.5, txt: "38m",   color: "var(--destructive, #ef4444)" },
+    { label: "初回 std 証明",     sec: 4142.2, txt: "69m",   color: "var(--destructive, #ef4444)" },
+  ];
+  const rowH = plotH / bars.length;
+  bars.forEach((b, i) => {
+    const y = padT + i * rowH + 6;
+    const bh = 16;
+    svg.appendChild(el("text", { x: padL - 6, y: y + 12, "text-anchor": "end", fill: "var(--foreground)", "font-size": 10.5 }, b.label));
+    svg.appendChild(el("rect", { x: padL, y, width: Math.max(4, xLog(b.sec) - padL), height: bh, rx: 3, fill: b.color, opacity: 0.88 }));
+    svg.appendChild(el("text", { x: xLog(b.sec) + 5, y: y + 12, fill: "var(--foreground)", "font-size": 10.5, "font-weight": 600 }, b.txt));
+  });
+})();
+</script>
+</body>
+</html>

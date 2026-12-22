@@ -1,0 +1,28 @@
+#![total]
+
+pub struct TxHandle {
+    pub id: u8,
+}
+
+impl TxHandle {
+    pub fn begin(id: u8) -> Self {
+        TxHandle { id }
+    }
+    pub fn commit(self) -> u8 {
+        let TxHandle { id } = self;
+        id
+    }
+}
+
+pub fn process_tx(id: u8, abort_early: bool) -> u8 {
+    let tx = TxHandle::begin(id);
+    if abort_early {
+        // BUG: linear value `tx` goes out of scope without being consumed!
+        return 0;
+    }
+    tx.commit()
+}
+
+fn main() -> u8 {
+    process_tx(42, true)
+}

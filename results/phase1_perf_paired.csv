@@ -1,0 +1,26 @@
+test,bin_a,bin_b,a_wins,b_wins,median_ratio_a_over_b,ci95_low,ci95_high
+Quick Sort,rattle_native,rust_safe,20,1,0.9166,0.9123,0.9354
+Merge Sort,rattle_native,rust_safe,20,1,0.8773,0.8537,0.8913
+Binary Search,rattle_native,rust_safe,15,6,0.9208,0.8851,0.9793
+BFS,rattle_native,rust_safe,16,5,0.9639,0.9407,0.9894
+Dijkstra,rattle_native,rust_safe,20,1,0.7905,0.7663,0.7959
+Quick Sort,rattle_native,rust_safe_avx2,21,0,0.9316,0.9058,0.9439
+Merge Sort,rattle_native,rust_safe_avx2,21,0,0.8776,0.8729,0.8873
+Binary Search,rattle_native,rust_safe_avx2,14,7,0.9539,0.9129,1.0284
+BFS,rattle_native,rust_safe_avx2,12,9,0.9912,0.9613,1.0315
+Dijkstra,rattle_native,rust_safe_avx2,21,0,0.7956,0.772,0.8108
+Quick Sort,rattle_native,rust_unsafe_avx2,15,6,0.9877,0.9784,0.9974
+Merge Sort,rattle_native,rust_unsafe_avx2,7,14,1.0083,0.9867,1.0224
+Binary Search,rattle_native,rust_unsafe_avx2,15,6,0.9371,0.8779,0.9751
+BFS,rattle_native,rust_unsafe_avx2,5,16,1.033,1.0121,1.0741
+Dijkstra,rattle_native,rust_unsafe_avx2,11,10,0.9954,0.9466,1.0446
+Quick Sort,rust_unsafe_avx2,rust_safe_avx2,21,0,0.9362,0.8934,0.9509
+Merge Sort,rust_unsafe_avx2,rust_safe_avx2,19,2,0.8743,0.8662,0.8956
+Binary Search,rust_unsafe_avx2,rust_safe_avx2,6,15,1.0326,1.0025,1.0806
+BFS,rust_unsafe_avx2,rust_safe_avx2,16,5,0.936,0.8978,0.9697
+Dijkstra,rust_unsafe_avx2,rust_safe_avx2,19,2,0.7981,0.7817,0.8145
+Quick Sort,rattle_checked,rust_checked_avx2,9,12,1.0032,0.9891,1.0529
+Merge Sort,rattle_checked,rust_checked_avx2,14,7,0.9948,0.9716,1.0049
+Binary Search,rattle_checked,rust_checked_avx2,2,19,1.0251,1.0158,1.0573
+BFS,rattle_checked,rust_checked_avx2,2,19,1.0993,1.0751,1.1156
+Dijkstra,rattle_checked,rust_checked_avx2,4,17,1.0845,1.0706,1.1279

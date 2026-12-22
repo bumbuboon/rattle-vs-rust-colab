@@ -1,0 +1,12 @@
+#![total]
+
+pub fn midpoint(lo: usize, hi: usize) -> usize
+    requires { lo ≤ hi }
+    ensures { (lo ≤ result) × (result ≤ hi) }
+{
+    lo + (hi - lo) / 2
+}
+
+fn main() -> u8 {
+    (midpoint(10, 20) & 255) as u8
+}

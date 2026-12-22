@@ -1,0 +1,26 @@
+{
+  "rust_safe": {
+    "seconds": 0.3646,
+    "binary_bytes": 4506816
+  },
+  "rust_safe_avx2": {
+    "seconds": 0.3721,
+    "binary_bytes": 4508000
+  },
+  "rust_unsafe_avx2": {
+    "seconds": 0.4068,
+    "binary_bytes": 4506504
+  },
+  "rust_checked_avx2": {
+    "seconds": 0.5662,
+    "binary_bytes": 4509392
+  },
+  "rattle_native": {
+    "seconds": 3.608,
+    "binary_bytes": 148712
+  },
+  "rattle_checked": {
+    "seconds": 2.4451,
+    "binary_bytes": 209368
+  }
+}

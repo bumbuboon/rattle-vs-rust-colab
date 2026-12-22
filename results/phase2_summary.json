@@ -1,0 +1,115 @@
+{
+  "notes": "Structured results captured from verified Colab x86-64 Linux execution (Intel Xeon @ 2.20GHz, 2 vCPU, 12 GiB RAM, AVX2, Ubuntu 24.04.5 LTS; rustc 1.100.1 / LLVM 23.1.5; Rattle rev 3237c1496 / ngomes82/rattle-toolchain v0.1, SHA-256 f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0; Bazel 9.3.1).",
+  "cold_proof_cache_warmup": {
+    "core_only_operations_s": 2294.5,
+    "full_std_example_s": 4142.19,
+    "warm_noop_bazel_s": 1.82
+  },
+  "phase2a_proved_binary_search": {
+    "workload": "2,000,000 queries against 65,536 sorted even usize integers (LCG seed=42), exit-code checksum verified identical across all 4 builds.",
+    "checksum_exit_code": 80,
+    "rounds": 21,
+    "pinned_cpu": 0,
+    "build_times": {
+      "rattle_proved_clean_s": 14.2,
+      "rattle_proved_incremental_1line_s": 13.2,
+      "rattle_unproved_s": 1.62,
+      "rattle_unproved_bytes": 63472,
+      "rust_safe_avx2_s": 0.37,
+      "rust_safe_avx2_bytes": 4480352,
+      "rust_unsafe_avx2_s": 0.16,
+      "rust_unsafe_avx2_bytes": 4480216
+    },
+    "proof_effort": {
+      "main_rt_lines": 53,
+      "invariants_antt_lines": 18,
+      "lib_antt_lines": 1
+    },
+    "runtime_summary_ms": {
+      "rust_safe_avx2": {"median": 395.426, "q1": 380.805, "q3": 448.740},
+      "rust_unsafe_avx2": {"median": 405.451, "q1": 379.457, "q3": 453.290},
+      "rattle_unproved": {"median": 241.157, "q1": 231.482, "q3": 270.405},
+      "rattle_proved": {"median": 241.819, "q1": 232.995, "q3": 268.058}
+    },
+    "paired_bootstrap": [
+      {"bin_a": "rattle_proved", "bin_b": "rattle_unproved", "median_ratio": 0.9992, "ci95": [0.9668, 1.0146], "wins": "11:10"},
+      {"bin_a": "rattle_proved", "bin_b": "rust_safe_avx2", "median_ratio": 0.6129, "ci95": [0.6042, 0.6189], "wins": "21:0"},
+      {"bin_a": "rattle_proved", "bin_b": "rust_unsafe_avx2", "median_ratio": 0.6121, "ci95": [0.5884, 0.6193], "wins": "21:0"},
+      {"bin_a": "rust_unsafe_avx2", "bin_b": "rust_safe_avx2", "median_ratio": 1.0068, "ci95": [0.9823, 1.0197], "wins": "10:11"}
+    ],
+    "disassembly_binary_search_one": {
+      "rust_safe_avx2": {"insns": 38, "cond_jumps": 6, "cmov": 0, "trap": 7, "panic_calls": 0},
+      "rust_unsafe_avx2": {"insns": 29, "cond_jumps": 5, "cmov": 0, "trap": 6, "panic_calls": 0},
+      "rattle_unproved": {"insns": 37, "cond_jumps": 4, "cmov": 2, "trap": 14, "panic_calls": 0},
+      "rattle_proved": {"insns": 37, "cond_jumps": 4, "cmov": 2, "trap": 14, "panic_calls": 0}
+    }
+  },
+  "phase2b_bug_detection_suite": [
+    {
+      "id": "b1_unsafe_oob",
+      "category": "unsafe UB (OOB slice access)",
+      "rustc_O3_detected": false,
+      "clippy_D_warnings_detected": false,
+      "rattle_proved_bug_detected": true,
+      "rattle_bug_seconds": 8.4,
+      "rattle_fixed_proved": true,
+      "rattle_fixed_seconds": 13.2,
+      "rattle_fixed_exit_code": 40
+    },
+    {
+      "id": "b2_overflow_midpoint",
+      "category": "Integer overflow `(lo + hi) / 2`",
+      "rustc_O3_detected": false,
+      "clippy_D_warnings_detected": false,
+      "rattle_proved_bug_detected": true,
+      "rattle_bug_seconds": 5.3,
+      "rattle_fixed_proved": true,
+      "rattle_fixed_seconds": 0.8,
+      "rattle_fixed_exit_code": 15
+    },
+    {
+      "id": "b3_spec_off_by_one",
+      "category": "Functional spec off-by-one bug",
+      "rustc_O3_detected": false,
+      "clippy_D_warnings_detected": false,
+      "rattle_proved_bug_detected": true,
+      "rattle_bug_seconds": 6.8,
+      "rattle_fixed_proved": true,
+      "rattle_fixed_seconds": 0.7,
+      "rattle_fixed_exit_code": 1
+    },
+    {
+      "id": "b4_unlawful_ord",
+      "category": "Unlawful Ord (violates reflexivity/antisymmetry)",
+      "rustc_O3_detected": false,
+      "clippy_D_warnings_detected": false,
+      "rattle_proved_bug_detected": true,
+      "rattle_bug_seconds": 6.2,
+      "rattle_fixed_proved": true,
+      "rattle_fixed_seconds": 0.8,
+      "rattle_fixed_exit_code": 1
+    },
+    {
+      "id": "b5_nontermination",
+      "category": "Infinite loop (`lo = mid` in binary search)",
+      "rustc_O3_detected": false,
+      "clippy_D_warnings_detected": false,
+      "rattle_proved_bug_detected": true,
+      "rattle_bug_seconds": 7.1,
+      "rattle_fixed_proved": true,
+      "rattle_fixed_seconds": 12.7,
+      "rattle_fixed_exit_code": 1
+    },
+    {
+      "id": "b6_linear_leak",
+      "category": "Resource handle leak on early return (linear type)",
+      "rustc_O3_detected": false,
+      "clippy_D_warnings_detected": false,
+      "rattle_proved_bug_detected": true,
+      "rattle_bug_seconds": 1.2,
+      "rattle_fixed_proved": true,
+      "rattle_fixed_seconds": 0.7,
+      "rattle_fixed_exit_code": 0
+    }
+  ]
+}

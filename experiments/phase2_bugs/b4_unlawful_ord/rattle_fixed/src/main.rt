@@ -1,0 +1,11 @@
+#![total]
+use core::cmp::Ordering;
+
+#[derive(PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
+pub struct GoodKey(pub u8);
+
+fn main() -> u8 {
+    let x = GoodKey(7);
+    let y = GoodKey(7);
+    if x.cmp(&y).is_eq() { 1 } else { 0 }
+}

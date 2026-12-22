@@ -1,0 +1,246 @@
+{
+  "threads": 2,
+  "workloads": {
+    "bench_5algos": {
+      "num_types": null,
+      "num_fns": null,
+      "instantiations": 0,
+      "source_lines": 198,
+      "timings": {
+        "cargo_debug": {
+          "clean_s": 0.4867,
+          "incremental_1line_s": 0.2197,
+          "binary_bytes": 4684176
+        },
+        "cargo_release": {
+          "clean_s": 0.7072,
+          "incremental_1line_s": 0.6533,
+          "binary_bytes": 467136
+        },
+        "rustc_O0": {
+          "median_s": 0.2533,
+          "runs_s": [
+            0.2582,
+            0.2519,
+            0.2533
+          ],
+          "binary_bytes": 4540992
+        },
+        "rustc_O3": {
+          "median_s": 0.5671,
+          "runs_s": [
+            0.5671,
+            0.5516,
+            0.5738
+          ],
+          "binary_bytes": 4506824
+        },
+        "rattle_unproved_dev_cached": {
+          "median_s": 0.05,
+          "runs_s": [
+            0.0505,
+            0.0491,
+            0.05
+          ],
+          "binary_bytes": 161376,
+          "verified_stdout": null
+        },
+        "rattle_unproved_O3_cached": {
+          "median_s": 0.6629,
+          "runs_s": [
+            0.7604,
+            0.6629,
+            0.6534
+          ],
+          "binary_bytes": 149592,
+          "verified_stdout": null
+        },
+        "rattle_unproved_O3_cold_stdlib": {
+          "clean_s": 4.1318,
+          "binary_bytes": 148728
+        }
+      }
+    },
+    "generics_24x12": {
+      "num_types": 24,
+      "num_fns": 12,
+      "instantiations": 288,
+      "source_lines": 564,
+      "timings": {
+        "cargo_debug": {
+          "clean_s": 0.4344,
+          "incremental_1line_s": 0.3144,
+          "binary_bytes": 4860064
+        },
+        "cargo_release": {
+          "clean_s": 0.6431,
+          "incremental_1line_s": 0.5573,
+          "binary_bytes": 445048
+        },
+        "rustc_O0": {
+          "median_s": 0.2479,
+          "runs_s": [
+            0.2479,
+            0.2743,
+            0.2285
+          ],
+          "binary_bytes": 4603192
+        },
+        "rustc_O3": {
+          "median_s": 0.6513,
+          "runs_s": [
+            0.5731,
+            0.6513,
+            0.8795
+          ],
+          "binary_bytes": 4486104
+        },
+        "rattle_unproved_dev_cached": {
+          "median_s": 0.082,
+          "runs_s": [
+            0.0984,
+            0.0801,
+            0.082
+          ],
+          "binary_bytes": 269208,
+          "verified_stdout": "1673666004440821236"
+        },
+        "rattle_unproved_O3_cached": {
+          "median_s": 0.6005,
+          "runs_s": [
+            0.6005,
+            0.5993,
+            0.6038
+          ],
+          "binary_bytes": 86768,
+          "verified_stdout": "1673666004440821236"
+        },
+        "rattle_unproved_O3_cold_stdlib": {
+          "clean_s": 3.6721,
+          "binary_bytes": 86560
+        }
+      }
+    },
+    "generics_48x16": {
+      "num_types": 48,
+      "num_fns": 16,
+      "instantiations": 768,
+      "source_lines": 1228,
+      "timings": {
+        "cargo_debug": {
+          "clean_s": 0.7608,
+          "incremental_1line_s": 0.6821,
+          "binary_bytes": 5443928
+        },
+        "cargo_release": {
+          "clean_s": 1.3856,
+          "incremental_1line_s": 1.3258,
+          "binary_bytes": 445048
+        },
+        "rustc_O0": {
+          "median_s": 0.436,
+          "runs_s": [
+            0.4283,
+            0.436,
+            0.4459
+          ],
+          "binary_bytes": 4791592
+        },
+        "rustc_O3": {
+          "median_s": 1.7346,
+          "runs_s": [
+            1.4559,
+            2.0756,
+            1.7346
+          ],
+          "binary_bytes": 4486104
+        },
+        "rattle_unproved_dev_cached": {
+          "median_s": 0.0974,
+          "runs_s": [
+            0.0974,
+            0.1127,
+            0.0929
+          ],
+          "binary_bytes": 580904,
+          "verified_stdout": "629558948547242416"
+        },
+        "rattle_unproved_O3_cached": {
+          "median_s": 0.9114,
+          "runs_s": [
+            0.9356,
+            0.898,
+            0.9114
+          ],
+          "binary_bytes": 231944,
+          "verified_stdout": "629558948547242416"
+        },
+        "rattle_unproved_O3_cold_stdlib": {
+          "clean_s": 3.9792,
+          "binary_bytes": 231776
+        }
+      }
+    },
+    "generics_96x20": {
+      "num_types": 96,
+      "num_fns": 20,
+      "instantiations": 1920,
+      "source_lines": 2708,
+      "timings": {
+        "cargo_debug": {
+          "clean_s": 1.673,
+          "incremental_1line_s": 1.9399,
+          "binary_bytes": 6829984
+        },
+        "cargo_release": {
+          "clean_s": 4.1665,
+          "incremental_1line_s": 3.2498,
+          "binary_bytes": 445048
+        },
+        "rustc_O0": {
+          "median_s": 0.967,
+          "runs_s": [
+            0.93,
+            0.967,
+            0.9789
+          ],
+          "binary_bytes": 5241128
+        },
+        "rustc_O3": {
+          "median_s": 3.7206,
+          "runs_s": [
+            3.6852,
+            4.5089,
+            3.7206
+          ],
+          "binary_bytes": 4486104
+        },
+        "rattle_unproved_dev_cached": {
+          "median_s": 0.1994,
+          "runs_s": [
+            0.2224,
+            0.1994,
+            0.1879
+          ],
+          "binary_bytes": 1331528,
+          "verified_stdout": "17017397470119284204"
+        },
+        "rattle_unproved_O3_cached": {
+          "median_s": 2.3888,
+          "runs_s": [
+            2.2748,
+            2.3888,
+            3.1457
+          ],
+          "binary_bytes": 556960,
+          "verified_stdout": "17017397470119284204"
+        },
+        "rattle_unproved_O3_cold_stdlib": {
+          "clean_s": 5.3854,
+          "binary_bytes": 556792
+        }
+      }
+    }
+  },
+  "bazel_stdlib_code_build_s": 116.298
+}

@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌≤◌
+from Rattle.b5_bug.crate.given use search-given
+from native.List use length
+
+abbrev pub search {𝓁} : search-given {𝓁, _}
+search = record {
+  loop-lo = λ now. (now.lo ≤ now.hi) × (now.hi ≤ length now.a.now);
+  loop-lo-measure = λ now. now.hi - now.lo;
+}

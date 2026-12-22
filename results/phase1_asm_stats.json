@@ -1,0 +1,196 @@
+{
+  "rust_safe": {
+    "binary_bytes": 4506816,
+    "text_bytes": 336539,
+    "functions": {
+      "quick": {
+        "symbol": "main_safe::quick",
+        "total_insns": 82,
+        "cond_jumps": 11,
+        "ud2_or_trap": 1,
+        "panic_or_bounds_calls": 0
+      },
+      "merge": {
+        "symbol": "main_safe::merge",
+        "total_insns": 141,
+        "cond_jumps": 16,
+        "ud2_or_trap": 7,
+        "panic_or_bounds_calls": 0
+      },
+      "search": {
+        "note": "inlined_or_not_found"
+      },
+      "bfs": {
+        "note": "inlined_or_not_found"
+      },
+      "dijkstra": {
+        "note": "inlined_or_not_found"
+      }
+    }
+  },
+  "rust_safe_avx2": {
+    "binary_bytes": 4508000,
+    "text_bytes": 337723,
+    "functions": {
+      "quick": {
+        "symbol": "main_safe::quick",
+        "total_insns": 82,
+        "cond_jumps": 11,
+        "ud2_or_trap": 1,
+        "panic_or_bounds_calls": 0
+      },
+      "merge": {
+        "symbol": "main_safe::merge",
+        "total_insns": 143,
+        "cond_jumps": 16,
+        "ud2_or_trap": 1,
+        "panic_or_bounds_calls": 0
+      },
+      "search": {
+        "note": "inlined_or_not_found"
+      },
+      "bfs": {
+        "note": "inlined_or_not_found"
+      },
+      "dijkstra": {
+        "note": "inlined_or_not_found"
+      }
+    }
+  },
+  "rust_unsafe_avx2": {
+    "binary_bytes": 4506504,
+    "text_bytes": 336483,
+    "functions": {
+      "quick": {
+        "symbol": "main_unsafe::quick",
+        "total_insns": 65,
+        "cond_jumps": 8,
+        "ud2_or_trap": 4,
+        "panic_or_bounds_calls": 0
+      },
+      "merge": {
+        "symbol": "main_unsafe::merge",
+        "total_insns": 135,
+        "cond_jumps": 16,
+        "ud2_or_trap": 12,
+        "panic_or_bounds_calls": 0
+      },
+      "search": {
+        "symbol": "main_unsafe::search",
+        "total_insns": 73,
+        "cond_jumps": 11,
+        "ud2_or_trap": 12,
+        "panic_or_bounds_calls": 0
+      },
+      "bfs": {
+        "symbol": "main_unsafe::bfs",
+        "total_insns": 72,
+        "cond_jumps": 12,
+        "ud2_or_trap": 1,
+        "panic_or_bounds_calls": 0
+      },
+      "dijkstra": {
+        "symbol": "main_unsafe::dijkstra",
+        "total_insns": 217,
+        "cond_jumps": 31,
+        "ud2_or_trap": 1,
+        "panic_or_bounds_calls": 0
+      }
+    }
+  },
+  "rust_checked_avx2": {
+    "binary_bytes": 4509392,
+    "text_bytes": 338599,
+    "functions": {
+      "quick": {
+        "symbol": "main_safe::quick",
+        "total_insns": 102,
+        "cond_jumps": 13,
+        "ud2_or_trap": 14,
+        "panic_or_bounds_calls": 0
+      },
+      "merge": {
+        "symbol": "main_safe::merge",
+        "total_insns": 158,
+        "cond_jumps": 19,
+        "ud2_or_trap": 7,
+        "panic_or_bounds_calls": 0
+      },
+      "search": {
+        "note": "inlined_or_not_found"
+      },
+      "bfs": {
+        "note": "inlined_or_not_found"
+      },
+      "dijkstra": {
+        "note": "inlined_or_not_found"
+      }
+    }
+  },
+  "rattle_native": {
+    "binary_bytes": 148712,
+    "text_bytes": 119881,
+    "functions": {
+      "quick": {
+        "symbol": "bench::quick",
+        "total_insns": 78,
+        "cond_jumps": 15,
+        "ud2_or_trap": 2,
+        "panic_or_bounds_calls": 0
+      },
+      "merge": {
+        "symbol": "bench::merge",
+        "total_insns": 223,
+        "cond_jumps": 40,
+        "ud2_or_trap": 10,
+        "panic_or_bounds_calls": 0
+      },
+      "search": {
+        "symbol": "heap::local::finding::search_left",
+        "total_insns": 486,
+        "cond_jumps": 72,
+        "ud2_or_trap": 14,
+        "panic_or_bounds_calls": 0
+      },
+      "bfs": {
+        "note": "inlined_or_not_found"
+      },
+      "dijkstra": {
+        "note": "inlined_or_not_found"
+      }
+    }
+  },
+  "rattle_checked": {
+    "binary_bytes": 209368,
+    "text_bytes": 176705,
+    "functions": {
+      "quick": {
+        "symbol": "bench::quick",
+        "total_insns": 119,
+        "cond_jumps": 19,
+        "ud2_or_trap": 9,
+        "panic_or_bounds_calls": 2
+      },
+      "merge": {
+        "symbol": "bench::merge",
+        "total_insns": 222,
+        "cond_jumps": 31,
+        "ud2_or_trap": 9,
+        "panic_or_bounds_calls": 2
+      },
+      "search": {
+        "symbol": "heap::local::finding::search_left",
+        "total_insns": 486,
+        "cond_jumps": 72,
+        "ud2_or_trap": 14,
+        "panic_or_bounds_calls": 0
+      },
+      "bfs": {
+        "note": "inlined_or_not_found"
+      },
+      "dijkstra": {
+        "note": "inlined_or_not_found"
+      }
+    }
+  }
+}

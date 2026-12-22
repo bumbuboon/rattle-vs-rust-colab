@@ -1,0 +1,12 @@
+#![total]
+
+pub fn read_in_bounds(arr: &[u8]) -> u8
+    requires { length arr.now ≡ 4 }
+{
+    unsafe { *arr.get_unchecked(3) }
+}
+
+fn main() -> u8 {
+    let data = [10u8, 20, 30, 40];
+    read_in_bounds(&data)
+}

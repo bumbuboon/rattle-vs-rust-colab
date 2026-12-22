@@ -1,0 +1,21 @@
+#![total]
+
+pub fn find_in_pair(a0: u8, a1: u8, key: u8) -> u8
+    ensures {
+        ((a0 ≡ key) → (result ≡ 0))
+        × (((¬ (a0 ≡ key)) × (a1 ≡ key)) → (result ≡ 1))
+        × (((¬ (a0 ≡ key)) × (¬ (a1 ≡ key))) → (result ≡ 2))
+    }
+{
+    if a0 == key {
+        0
+    } else if a1 == key {
+        1
+    } else {
+        2
+    }
+}
+
+fn main() -> u8 {
+    find_in_pair(10, 20, 20)
+}
