@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>Rattle vs Rust — X Summary Card (Big Typography, 1280x720)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #0b1120;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    width: 1280px;
+    height: 720px;
+    padding: 32px 38px 26px 38px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(ellipse 75% 55% at 10% 0%, rgba(56, 189, 248, 0.16), transparent 60%),
+      radial-gradient(ellipse 65% 50% at 92% 100%, rgba(16, 185, 129, 0.14), transparent 60%),
+      #0b1120;
+  }
+
+  /* Header: Title only */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  h1 {
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: #ffffff;
+  }
+  h1 .hl { color: #38bdf8; }
+  .tag-ver {
+    font-size: 20px;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: -0.01em;
+  }
+
+  /* 3-Column Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1.04fr 1fr;
+    gap: 22px;
+    flex: 1;
+    margin: 22px 0 20px 0;
+  }
+  .panel {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 18px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .panel-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-bottom: 6px;
+  }
+  .hero {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .hero-val {
+    font-size: 62px;
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-unit {
+    font-size: 20px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .c-cyan  { color: #38bdf8; }
+  .c-green { color: #34d399; }
+  .c-amber { color: #fbbf24; }
+  .c-rose  { color: #fb7185; }
+
+  /* Panel 1: Speed Bars */
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+    justify-content: center;
+  }
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 19px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .bar-val {
+    font-variant-numeric: tabular-nums;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .bar-track {
+    height: 30px;
+    background: rgba(30, 41, 59, 0.95);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 8px;
+  }
+
+  /* Panel 2: Bug Detection 6 rows */
+  .bug-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+    justify-content: center;
+  }
+  .bug-row {
+    display: grid;
+    grid-template-columns: 1fr 48px 48px;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, 0.65);
+    font-size: 18px;
+    font-weight: 700;
+    color: #f1f5f9;
+  }
+  .bug-hdr {
+    display: grid;
+    grid-template-columns: 1fr 48px 48px;
+    gap: 8px;
+    padding: 0 12px 4px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-align: center;
+  }
+  .bug-hdr span:first-child { text-align: left; }
+  .mark {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+    padding: 3px 0;
+    border-radius: 8px;
+  }
+  .m-no  { background: rgba(244, 63, 94, 0.22); color: #fb7185; }
+  .m-yes { background: rgba(16, 185, 129, 0.24); color: #34d399; }
+
+  /* Panel 3: Build Speed Bars */
+  .cost-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    justify-content: center;
+  }
+  .cost-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cost-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 18px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .cost-val {
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .cost-track {
+    height: 22px;
+    background: rgba(30, 41, 59, 0.95);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .cost-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  /* Footer: Repo URL only */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .footer-label {
+    font-size: 20px;
+    font-weight: 800;
+    color: #94a3b8;
+  }
+  .repo {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 22px;
+    font-weight: 800;
+    color: #38bdf8;
+    letter-spacing: -0.01em;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- Title -->
+  <div class="header">
+    <h1><span class="hl">Rattle</span> vs Rust 実測比較</h1>
+    <div class="tag-ver">Rattle (proved O3) × Rust 1.100.1</div>
+  </div>
+
+  <!-- 3 Visual Panels -->
+  <div class="grid">
+
+    <!-- Panel 1: Execution Speed -->
+    <div class="panel">
+      <div>
+        <div class="panel-title">実行速度（Binary Search）</div>
+        <div class="hero">
+          <div class="hero-val c-cyan">-38.7%</div>
+          <div class="hero-unit">21勝0敗</div>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="bar-item">
+          <div class="bar-top"><span>Rust safe</span><span class="bar-val" style="color:#94a3b8">395 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:94%;background:#64748b"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top"><span>Rust unsafe</span><span class="bar-val c-amber">405 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:97%;background:#f59e0b"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-top"><span style="color:#38bdf8">Rattle proved</span><span class="bar-val c-cyan">242 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:58%;background:linear-gradient(90deg,#38bdf8,#22d3ee)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Static Bug Detection -->
+    <div class="panel">
+      <div>
+        <div class="panel-title">静的バグ検出（6クラス）</div>
+        <div class="hero">
+          <div class="hero-val c-green">6 / 6</div>
+          <div class="hero-unit">Rust 0 / 6</div>
+        </div>
+      </div>
+      <div>
+        <div class="bug-hdr"><span></span><span>Rust</span><span>Rattle</span></div>
+        <div class="bug-list">
+          <div class="bug-row"><span>unsafe 境界外</span><span class="mark m-no">✕</span><span class="mark m-yes">✓</span></div>
+          <div class="bug-row"><span>オーバーフロー</span><span class="mark m-no">✕</span><span class="mark m-yes">✓</span></div>
+          <div class="bug-row"><span>仕様オフバイワン</span><span class="mark m-no">✕</span><span class="mark m-yes">✓</span></div>
+          <div class="bug-row"><span>不正な Ord 則</span><span class="mark m-no">✕</span><span class="mark m-yes">✓</span></div>
+          <div class="bug-row"><span>無限ループ</span><span class="mark m-no">✕</span><span class="mark m-yes">✓</span></div>
+          <div class="bug-row"><span>リソース漏れ</span><span class="mark m-no">✕</span><span class="mark m-yes">✓</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: Build Speed (Log) -->
+    <div class="panel">
+      <div>
+        <div class="panel-title">ビルド速度（対数）</div>
+        <div class="hero">
+          <div class="hero-val c-amber">9.7×</div>
+          <div class="hero-unit">dev ビルド</div>
+        </div>
+      </div>
+      <div class="cost-list">
+        <div class="cost-item">
+          <div class="cost-top"><span>rattle dev</span><span class="cost-val c-cyan">0.20 s</span></div>
+          <div class="cost-track"><div class="cost-fill" style="width:20%;background:#38bdf8"></div></div>
+        </div>
+        <div class="cost-item">
+          <div class="cost-top"><span>cargo inc</span><span class="cost-val" style="color:#cbd5e1">1.94 s</span></div>
+          <div class="cost-track"><div class="cost-fill" style="width:42%;background:#94a3b8"></div></div>
+        </div>
+        <div class="cost-item">
+          <div class="cost-top"><span>proved (1行)</span><span class="cost-val c-green">13.2 s</span></div>
+          <div class="cost-track"><div class="cost-fill" style="width:62%;background:#34d399"></div></div>
+        </div>
+        <div class="cost-item">
+          <div class="cost-top"><span>初回証明</span><span class="cost-val c-rose">38分</span></div>
+          <div class="cost-track"><div class="cost-fill" style="width:100%;background:linear-gradient(90deg,#f43f5e,#fb7185)"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer: Repo URL only -->
+  <div class="footer">
+    <div class="footer-label">再現コード・生データ</div>
+    <div class="repo">github.com/bumbuboon/rattle-vs-rust-colab</div>
+  </div>
+
+</div>
+</body>
+</html>

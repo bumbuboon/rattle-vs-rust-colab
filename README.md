@@ -25,6 +25,14 @@ Anthropic の形式検証指向システム言語 [`anthropics/rattle`](https://
 
 ## 主要結果サマリー
 
+### 1 枚サマリーカード（日本語 / English）
+
+![Rattle vs Rust 実測比較（日本語）](charts/rattle_vs_rust_x_card.png)
+
+![Rattle vs Rust Benchmark (English)](charts/rattle_vs_rust_x_card_en.png)
+
+### 詳細比較チャート
+
 ![Rattle vs Rust 実測比較チャート](charts/rattle_vs_rust_charts.png)
 
 詳細な数値・信頼区間・アセンブリ解析・制約の考察は **[`RESULT.md`](RESULT.md)** にまとめています。インタラクティブ HTML 版グラフは [`charts/rattle_vs_rust_charts.html`](charts/rattle_vs_rust_charts.html) です。
@@ -52,8 +60,12 @@ Anthropic の形式検証指向システム言語 [`anthropics/rattle`](https://
 ├── LICENSE                             # MIT License
 ├── run_all_colab.sh                    # Colab CLI 経由の一括再現スクリプト
 ├── charts/
-│   ├── rattle_vs_rust_charts.png       # 結果サマリーグラフ（静的 PNG）
-│   └── rattle_vs_rust_charts.html      # 結果サマリーグラフ（自己完結 HTML/SVG）
+│   ├── rattle_vs_rust_x_card.png       # SNS 共有用 1 枚サマリーカード（日本語, 1280×720）
+│   ├── rattle_vs_rust_x_card_en.png    # SNS 共有用 1 枚サマリーカード（English, 1280×720）
+│   ├── rattle_vs_rust_x_card.html      # サマリーカード HTML ソース（日本語）
+│   ├── rattle_vs_rust_x_card_en.html   # サマリーカード HTML ソース（English）
+│   ├── rattle_vs_rust_charts.png       # 詳細結果グラフ（静的 PNG）
+│   └── rattle_vs_rust_charts.html      # 詳細結果グラフ（自己完結 HTML/SVG）
 ├── scripts/
 │   ├── setup_colab.py                  # Rattle toolchain (v0.1) 展開 + Rust 導入
 │   ├── run_phase1.py                   # フェーズ 1A/1B（要因分解ベンチ + objdump）
